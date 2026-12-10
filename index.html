@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keystroke – Typing speed test</title>
+<meta name="claude:search" content="A customizable typing speed test. Pick a duration, word list, punctuation and numbers, or paste your own text, then see words per minute, characters per minute and accuracy. Includes themes, font size, saved best scores and a WPM level guide. Similar to Monkeytype or the LiveChat typing test.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f7f5ef;--card:#fff;--ink:#14130f;--mute:#6b6860;--line:#e3dfd3;--acc:#2f5bff;--ok:#14130f;--bad:#d6361f;--ghost:#b9b5a8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--card:#1f2127;--ink:#f1efe8;--mute:#9a9a95;--line:#31343c;--acc:#7d9bff;--ok:#f1efe8;--bad:#ff6a52;--ghost:#5b5e66;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--card:#1f2127;--ink:#f1efe8;--mute:#9a9a95;--line:#31343c;--acc:#7d9bff;--ok:#f1efe8;--bad:#ff6a52;--ghost:#5b5e66;color-scheme:dark}
+:root[data-theme="forest"]{--bg:#16241c;--card:#1d3126;--ink:#e6f2e0;--mute:#8fae9a;--line:#2d4a38;--acc:#f2c14e;--ok:#e6f2e0;--bad:#ff7b6b;--ghost:#58765f;color-scheme:dark}
+:root[data-theme="paper"]{--bg:#fbf1dc;--card:#fff9ea;--ink:#2b2118;--mute:#7d6b57;--line:#e8d7b4;--acc:#b5341b;--ok:#2b2118;--bad:#b5341b;--ghost:#cbb995}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk","Segoe UI",system-ui,sans-serif;transition:background .2s}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.logo{font-weight:700;font-size:22px;letter-spacing:-.02em}
+.themes{display:flex;gap:6px}
+.themes button{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+h1{font-size:clamp(34px,7vw,64px);line-height:1;letter-spacing:-.04em;text-align:center;margin:10px 0 24px}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+.stat{min-width:92px;padding:12px 8px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.stat b{display:block;font-size:34px;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.timer{border:2px solid var(--ink);border-radius:50%;width:96px;height:96px;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-bottom:18px;font-size:14px;color:var(--mute)}
+.grp{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.opts button,.opts select,.btn{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.opts button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opts input[type=range]{accent-color:var(--acc);width:90px}
+.box{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;min-height:170px;cursor:text;overflow:hidden}
+.text{font-size:var(--fs,26px);line-height:1.7;font-family:"JetBrains Mono","Consolas",monospace;color:var(--ghost);word-break:break-word;max-height:calc(var(--fs,26px)*1.7*3);overflow:hidden}
+.text .w{display:inline-block;margin-right:.6ch}
+.text .ok{color:var(--ok)}.text .bad{color:var(--bad);text-decoration:underline}
+.text .cur{border-left:2px solid var(--acc);margin-left:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{border-color:transparent}}
+.hint{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:#e8f55a;color:#14130f;padding:3px 14px;border-radius:0 0 10px 10px;font-size:14px}
+#in{position:absolute;opacity:0;pointer-events:none}
+.row{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.res{display:none;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;text-align:center}
+.res .big{font-size:64px;font-weight:700;letter-spacing:-.03em}
+.res p{margin:4px 0;color:var(--mute)}
+h2{font-size:28px;letter-spacing:-.02em;margin:48px 0 6px}
+.sub{color:var(--mute);margin:0 0 16px}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tr.me td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+td:first-child{font-weight:700;white-space:nowrap}
+textarea{width:100%;min-height:90px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}
+.cust{display:none;max-width:700px;margin:0 auto 14px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">Keystroke</div>
+<div class="themes" id="themes" aria-label="Theme"></div></header>
+
+<h1>Test your typing skills</h1>
+
+<div class="stats">
+<div class="stat timer"><b id="time">60</b><span>seconds</span></div>
+<div class="stat"><b id="wpm">0</b><span>words/min</span></div>
+<div class="stat"><b id="cpm">0</b><span>chars/min</span></div>
+<div class="stat"><b id="acc">0</b><span>% accuracy</span></div>
+</div>
+
+<div class="opts" id="opts">
+<div class="grp">Time <span id="g-time"></span></div>
+<div class="grp">Words <span id="g-list"></span></div>
+<div class="grp"><button id="punc">Punctuation</button><button id="nums">Numbers</button></div>
+<div class="grp"><label>Size <input type="range" id="fs" min="18" max="44" value="26"></label></div>
+<div class="grp"><label><input type="checkbox" id="strict"> Stop on error</label></div>
+</div>
+
+<div class="cust" id="cust"><textarea id="ct" placeholder="Paste or type your own text here, then press Apply."></textarea>
+<div class="row"><button class="btn pri" id="apply">Apply text</button></div></div>
+
+<div class="box" id="box"><div class="hint" id="hint">Click here and start typing</div>
+<div class="text" id="text"></div>
+<input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Typing input"></div>
+<div class="row"><button class="btn" id="restart">Restart (Tab)</button></div>
+
+<div class="res" id="res">
+<div class="big"><span id="r-wpm">0</span> WPM</div>
+<p id="r-detail"></p><p id="r-level"></p><p id="r-best"></p>
+<div class="row"><button class="btn pri" id="again">Try again</button></div>
+</div>
+
+<h2>What is a good typing speed?</h2>
+<p class="sub">Most people type 38 to 40 WPM. Professional typists reach 65 to 75 WPM. See where your score lands.</p>
+<div class="tw"><table id="lv"></table></div>
+</div>
+
+<script>
+var LV=[[0,29,"Under 30 WPM","Below average. Learning to touch type is the fastest way to improve."],[30,40,"30–40 WPM","Average. Most people type 38 to 40 WPM."],[41,64,"41–64 WPM","Above average."],[65,75,"65–75 WPM","Professional typist level."],[76,79,"76–79 WPM","Above professional typist level."],[80,95,"80–95 WPM","Fast. A common minimum for time-sensitive jobs, like dispatch."],[96,119,"96–119 WPM","Fast."],[120,999,"120+ WPM","Advanced. Only a few typing-intensive jobs require this speed."]];
+var EASY="the be to of and a in that have it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us".split(" ");
+var HARD="ephemeral juxtapose quixotic rhythm syndrome labyrinth pneumonia conscience ubiquitous mnemonic bureaucracy entrepreneur phenomenon silhouette perpetual meticulous idiosyncrasy surveillance acquaintance camaraderie questionnaire exaggerate catastrophe hypothesis jeopardy luxurious nostalgia obliterate paradigm reminiscent sophisticated tranquility vengeance whimsical".split(" ");
+var LISTS={Easy:EASY,Hard:HARD,Custom:null};
+var S={time:60,list:"Easy",punc:false,nums:false,strict:false,theme:"auto",best:{}};
+var $=function(i){return document.getElementById(i)};
+var words=[],typed="",target="",started=false,done=false,left=60,tick=null,t0=0,errs=0,total=0;
+
+function load(){try{var v=localStorage.getItem("ks-settings");if(v)Object.assign(S,JSON.parse(v))}catch(e){}}
+function save(){try{localStorage.setItem("ks-settings",JSON.stringify(S))}catch(e){}}
+function theme(t){S.theme=t;if(t==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t);save()}
+
+function seg(id,vals,key,fmt){var el=$(id);el.innerHTML="";vals.forEach(function(v){var b=document.createElement("button");b.textContent=fmt?fmt(v):v;b.className=S[key]==v?"on":"";b.onclick=function(){S[key]=v;save();seg(id,vals,key,fmt);if(key==="list")$("cust").style.display=v==="Custom"?"block":"none";reset()};el.appendChild(b)})}
+
+function gen(){
+ var src=LISTS[S.list]||[];
+ if(S.list==="Custom"){var t=$("ct").value.trim();return t?t.replace(/\s+/g," ").split(" "):EASY.slice(0,20)}
+ var out=[];for(var i=0;i<300;i++){var w=src[Math.floor(Math.random()*src.length)];
+  if(S.nums&&Math.random()<.18)w=String(Math.floor(Math.random()*900)+10);
+  if(S.punc){var r=Math.random();if(r<.12)w=w[0].toUpperCase()+w.slice(1);if(r>.88)w+=",";else if(r>.8)w+="."}
+  out.push(w)}
+ return out}
+
+function render(){
+ var h="",pos=0;
+ words.forEach(function(w,wi){h+='<span class="w">';for(var i=0;i<w.length;i++){var c=typed[pos],cls="";if(pos<typed.length)cls=c===w[i]?"ok":"bad";if(pos===typed.length)cls+=" cur";h+='<span class="'+cls+'">'+w[i].replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</span>';pos++}
+  if(wi<words.length-1){var c2=typed[pos],cl="";if(pos<typed.length)cl=c2===" "?"ok":"bad";if(pos===typed.length)cl+=" cur";h+='<span class="'+cl+'"> </span>';pos++}
+  h+="</span>"});
+ $("text").innerHTML=h;
+ var cur=$("text").querySelector(".cur");
+ if(cur){var tx=$("text");var top=cur.offsetTop;var lh=parseFloat(getComputedStyle(tx).lineHeight);tx.scrollTop=Math.max(0,top-lh)}
+}
+
+function stats(){
+ var el=Math.max((Date.now()-t0)/60000,1/600);
+ var correct=0;for(var i=0;i<typed.length;i++)if(typed[i]===target[i])correct++;
+ var w=Math.round(correct/5/el),c=Math.round(correct/el);
+ var a=total?Math.max(0,Math.round((total-errs)/total*100)):0;
+ return{w:w,c:c,a:a,correct:correct}}
+
+function upd(){if(!started)return;var s=stats();$("wpm").textContent=s.w;$("cpm").textContent=s.c;$("acc").textContent=s.a}
+
+function reset(){
+ clearInterval(tick);started=false;done=false;typed="";errs=0;total=0;left=S.time;
+ words=gen();target=words.join(" ");
+ $("time").textContent=left;["wpm","cpm","acc"].forEach(function(i){$(i).textContent=0});
+ $("res").style.display="none";$("hint").style.display="";render();$("in").value="";$("in").focus()}
+
+function finish(){
+ clearInterval(tick);done=true;started=false;
+ var s=stats(),el=S.time-left||1;
+ $("r-wpm").textContent=s.w;
+ $("r-detail").textContent=s.c+" characters/min · "+s.a+"% accuracy · "+errs+" mistakes";
+ var lv=LV.filter(function(l){return s.w>=l[0]&&s.w<=l[1]})[0]||LV[0];
+ $("r-level").textContent=lv[2]+": "+lv[3];
+ var k=S.time+"s-"+S.list,prev=S.best[k]||0;
+ $("r-best").textContent=s.w>prev&&s.w>0?"New personal best for "+k+"!":"Personal best for "+k+": "+prev+" WPM";
+ if(s.w>prev){S.best[k]=s.w;save()}
+ $("res").style.display="block";mark(s.w);$("res").scrollIntoView({behavior:"smooth",block:"nearest"})}
+
+function mark(w){var rows=$("lv").querySelectorAll("tr");rows.forEach(function(r,i){r.className=w>=LV[i][0]&&w<=LV[i][1]?"me":""})}
+
+function begin(){started=true;t0=Date.now();$("hint").style.display="none";
+ tick=setInterval(function(){left--;$("time").textContent=left;upd();if(left<=0)finish()},1000)}
+
+$("in").addEventListener("input",function(e){
+ if(done)return;if(!started)begin();
+ var v=$("in").value;
+ if(v.length>typed.length){var ch=v[v.length-1],i=v.length-1;total++;if(ch!==target[i]){errs++;if(S.strict){$("in").value=typed;return}}}
+ typed=v;if(typed.length>=target.length)finish();upd();render()});
+$("in").addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();reset()}});
+$("box").onclick=function(){$("in").focus()};
+$("restart").onclick=reset;$("again").onclick=reset;
+document.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();reset()}else if(!e.ctrlKey&&!e.metaKey&&e.key.length===1&&document.activeElement.tagName!=="TEXTAREA"&&document.activeElement.tagName!=="INPUT")$("in").focus()});
+$("punc").onclick=function(){S.punc=!S.punc;$("punc").className=S.punc?"on":"";save();reset()};
+$("nums").onclick=function(){S.nums=!S.nums;$("nums").className=S.nums?"on":"";save();reset()};
+$("strict").onchange=function(){S.strict=this.checked;save()};
+$("fs").oninput=function(){document.documentElement.style.setProperty("--fs",this.value+"px");S.fs=this.value;save()};
+$("apply").onclick=reset;
+
+load();
+var tb=$("themes");[["auto","#d9d5c8"],["light","#f7f5ef"],["dark","#15161a"],["forest","#1d3126"],["paper","#fbf1dc"]].forEach(function(t){var b=document.createElement("button");b.style.background=t[1];b.title=t[0];b.setAttribute("aria-label",t[0]+" theme");b.onclick=function(){theme(t[0])};tb.appendChild(b)});
+theme(S.theme);
+$("lv").innerHTML=LV.map(function(l){return"<tr><td>"+l[2]+"</td><td>"+l[3]+"</td></tr>"}).join("");
+$("punc").className=S.punc?"on":"";$("nums").className=S.nums?"on":"";$("strict").checked=S.strict;
+if(S.fs){$("fs").value=S.fs;document.documentElement.style.setProperty("--fs",S.fs+"px")}
+seg("g-time",[15,30,60,120],"time",function(v){return v+"s"});
+seg("g-list",["Easy","Hard","Custom"],"list");
+$("cust").style.display=S.list==="Custom"?"block":"none";
+reset();
+</script>
+</body>
+</html>
